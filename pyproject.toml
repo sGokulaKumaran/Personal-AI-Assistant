@@ -4,12 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "john-wick-assistant"
-version = "1.0.0"
-description = "John Wick (The Continental Edition) — Security-hardened Windows desktop voice AI assistant"
+version = "2.0.0"
+description = "John Wick v2 — Tauri v2 + React JARVIS Holographic Desktop Assistant"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 dependencies = [
-    "PySide6>=6.7,<6.9",
     "sounddevice>=0.5.0",
     "numpy>=1.26,<2.2",
     "vosk>=0.3.45",
@@ -22,17 +21,22 @@ dependencies = [
     "httpx>=0.27",
     "ddgs>=6.0",
     "psutil>=6.0",
-    "pynput>=1.7.7",
+    "websockets>=13.0",
+    "pywin32>=306",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3",
-    "pytest-qt>=4.4",
+    "pytest-asyncio>=0.24",
+    "pyinstaller>=6.11",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-v --tb=short"
-qt_api = "pyside6"
+asyncio_mode = "auto"
+markers = [
+    "voice: End-to-end synthesized voice tests requiring Vosk, Whisper, and Piper models",
+]

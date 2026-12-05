@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@import "@fontsource/rajdhani/500.css";
+@import "@fontsource/rajdhani/600.css";
+@import "@fontsource/rajdhani/700.css";
+@import "@fontsource/orbitron/500.css";
+@import "@fontsource/orbitron/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+:root {
+  --holo: #00e5ff;
+  --holo-dim: rgba(0, 229, 255, 0.22);
+  --holo-soft: rgba(0, 229, 255, 0.08);
+  --holo-glow: 0 0 14px rgba(0, 229, 255, 0.55);
+  --ice: #e6fbff;
+  --amber: #ffb020;
+  --threat: #ff2e4d;
+  --void: #02070b;
+  --glass: rgba(4, 18, 26, 0.68);
+  --glass-deep: rgba(2, 10, 16, 0.86);
+  --scanline: repeating-linear-gradient(
+    0deg,
+    rgba(0, 229, 255, 0.035) 0px,
+    rgba(0, 229, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ice);
+  font-family: "Rajdhani", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-orbitron {
+  font-family: "Orbitron", monospace;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.holo-glass {
+  background-color: var(--glass);
+  background-image: var(--scanline);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--holo-dim);
+  box-shadow: inset 0 0 22px rgba(0, 229, 255, 0.06), 0 0 28px rgba(0, 229, 255, 0.14);
+}
+
+.holo-glass-deep {
+  background-color: var(--glass-deep);
+  background-image: var(--scanline);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+  box-shadow: inset 0 0 28px rgba(0, 229, 255, 0.08), 0 0 36px rgba(0, 229, 255, 0.18);
+}
+
+.threat-glass {
+  background-color: rgba(20, 4, 8, 0.92);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 46, 77, 0.05) 0px,
+    rgba(255, 46, 77, 0.05) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  border: 1.5px solid var(--threat);
+  box-shadow: 0 0 34px rgba(255, 46, 77, 0.36), inset 0 0 24px rgba(255, 46, 77, 0.14);
+}
+
+.holo-brackets {
+  position: relative;
+}
+.holo-brackets::before,
+.holo-brackets::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--holo);
+}
+.holo-brackets::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--holo);
+  border-left: 2px solid var(--holo);
+}
+.holo-brackets::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--holo);
+  border-right: 2px solid var(--holo);
+}
+
+.holo-btn {
+  border: 1px solid rgba(0, 229, 255, 0.42);
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--ice);
+  transition: all 140ms ease;
+  cursor: pointer;
+}
+.holo-btn:hover {
+  border-color: var(--holo);
+  background: rgba(0, 229, 255, 0.22);
+  box-shadow: var(--holo-glow);
+}
+
+.holo-btn-amber {
+  border: 1px solid rgba(255, 176, 32, 0.55);
+  background: rgba(255, 176, 32, 0.12);
+  color: #ffe4b5;
+  cursor: pointer;
+}
+.holo-btn-amber:hover {
+  border-color: var(--amber);
+  background: rgba(255, 176, 32, 0.24);
+}
+
+.holo-btn-threat {
+  border: 1px solid rgba(255, 46, 77, 0.65);
+  background: rgba(255, 46, 77, 0.15);
+  color: #ffd5dc;
+  cursor: pointer;
+}
+.holo-btn-threat:hover {
+  border-color: var(--threat);
+  background: rgba(255, 46, 77, 0.3);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 20, 30, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.35);
+  border-radius: 3px;
+}

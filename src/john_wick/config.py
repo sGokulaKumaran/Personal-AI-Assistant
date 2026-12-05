@@ -69,11 +69,19 @@ class AppSettings(BaseModel):
     followup_window_seconds: float = 6.0
     hotkey: str = "<ctrl>+<alt>+w"
     stt_model_size: str = "base.en"
-    voice_id: str = "john_male"
+    voice_id: str = "jarvis_butler"
     mic_device_index: int | None = None
     overlay_anchor: OverlayAnchor = OverlayAnchor.TOP_CENTER
     overlay_x: int | None = None
     overlay_y: int | None = None
+    weather_city: str = ""
+    ui_sounds: bool = True
+    wake_threshold: float = 0.6
+    noise_floor: float = 0.012
+    hud_edge: str = "right"
+    onboarding_complete: bool = False
+    validated_models: dict[str, list[str]] = Field(default_factory=dict)
+    invalid_models: dict[str, list[str]] = Field(default_factory=dict)
     kill_switches: CriticalKillSwitches = Field(default_factory=CriticalKillSwitches)
     router: RouterConfig = Field(default_factory=RouterConfig)
 

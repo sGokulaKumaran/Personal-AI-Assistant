@@ -1,14 +1,37 @@
+# Python
 .venv/
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Runtime data & secrets
 data/
 *.enc
 *.db
 *.db-wal
 *.db-shm
 .env
-dist/
-build/
-*.egg-info/
+
+# Node / Vite / React
+node_modules/
+app/dist/
+
+# Tauri / Rust
+app/src-tauri/target/
+app/src-tauri/gen/
+app/src-tauri/binaries/*.exe
+
+# Playwright
+app/test-results/
+app/playwright-report/
+app/blob-report/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

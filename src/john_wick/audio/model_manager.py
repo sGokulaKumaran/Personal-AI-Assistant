@@ -1,13 +1,14 @@
-"""Automatic HTTPS downloader and readiness checker for Vosk, Whisper, and Male/Female Piper voices."""
+"""Automatic HTTPS downloader, SHA-256/resumable asset manager, and wake calibration."""
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import shutil
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Any, Callable
 
 import httpx
 
@@ -28,6 +29,28 @@ class VoiceProfile:
 
 
 CURATED_VOICES: dict[str, VoiceProfile] = {
+    "jarvis_butler": VoiceProfile(
+        voice_id="jarvis_butler",
+        display_name="JARVIS Butler — Refined British (Male)",
+        gender="male",
+        description="Default calm, composed British butler neural voice.",
+        piper_model_name="en_GB-alan-medium",
+        onnx_url="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alan/medium/en_GB-alan-medium.onnx",
+        json_url="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json",
+        sapi_hints=("george", "david", "male"),
+        elevenlabs_voice_id="VR6AewLTigWG4xSOukaG",
+    ),
+    "northern_male": VoiceProfile(
+        voice_id="northern_male",
+        display_name="Wick Tactical — Northern British (Male)",
+        gender="male",
+        description="Crisp, grounded Northern English male voice.",
+        piper_model_name="en_GB-northern_english_male-medium",
+        onnx_url="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx",
+        json_url="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx.json",
+        sapi_hints=("george", "david", "male"),
+        elevenlabs_voice_id="pNInz6obpgDQGcFmaJgB",
+    ),
     "john_male": VoiceProfile(
         voice_id="john_male",
         display_name="John — Deep Composed (Male)",
@@ -43,7 +66,7 @@ CURATED_VOICES: dict[str, VoiceProfile] = {
         voice_id="charon_male",
         display_name="Charon — Continental Concierge (Male)",
         gender="male",
-        description="Refined, polite British male concierge voice.",
+        description="Polite British male concierge voice.",
         piper_model_name="en_GB-alan-medium",
         onnx_url="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alan/medium/en_GB-alan-medium.onnx",
         json_url="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en/en_GB/alan/medium/en_GB-alan-medium.onnx.json",
@@ -81,7 +104,7 @@ _PIPER_WIN_ZIP_URL = (
 
 
 class ModelManager:
-    """Manages local offline assets under data/models/ with HTTPS streaming downloads."""
+    """Manages local offline assets under data/models/ with resumable HTTPS downloads."""
 
     def __init__(self, models_dir: Path) -> None:
         self.models_dir = models_dir
@@ -101,6 +124,12 @@ class ModelManager:
     def is_piper_engine_ready(self) -> bool:
         return self.piper_exe.exists()
 
+    def is_whisper_ready(self, model_size: str = "base.en") -> bool:
+        if not self.whisper_dir.exists():
+            return False
+        slug = f"models--Systran--faster-whisper-{model_size}"
+        return (self.whisper_dir / slug).exists()
+
     def voice_onnx_path(self, voice_id: str) -> Path | None:
         profile = CURATED_VOICES.get(voice_id)
         if not profile:
@@ -114,29 +143,85 @@ class ModelManager:
     def is_voice_neural_ready(self, voice_id: str) -> bool:
         return self.is_piper_engine_ready() and self.voice_onnx_path(voice_id) is not None
 
+    def status_snapshot(self, active_voice_id: str = "jarvis_butler", stt_size: str = "base.en") -> dict[str, Any]:
+        return {
+            "vosk_ready": self.is_vosk_ready(),
+            "piper_engine_ready": self.is_piper_engine_ready(),
+            "whisper_base_ready": self.is_whisper_ready(stt_size),
+            "whisper_tiny_ready": self.is_whisper_ready("tiny.en"),
+            "active_voice_ready": self.is_voice_neural_ready(active_voice_id),
+            "voices": [
+                {
+                    "voice_id": vid,
+                    "display_name": prof.display_name,
+                    "gender": prof.gender,
+                    "description": prof.description,
+                    "installed": self.is_voice_neural_ready(vid),
+                }
+                for vid, prof in CURATED_VOICES.items()
+            ],
+        }
+
     @staticmethod
     def _download_file(
         url: str,
         dest: Path,
         progress_cb: Callable[[int, str], None] | None = None,
         label: str = "Downloading",
+        expected_sha256: str | None = None,
     ) -> None:
         dest.parent.mkdir(parents=True, exist_ok=True)
         tmp = dest.with_suffix(dest.suffix + ".part")
-        with httpx.stream("GET", url, follow_redirects=True, timeout=120.0) as resp:
-            resp.raise_for_status()
-            total = int(resp.headers.get("content-length", 0))
-            done = 0
-            with tmp.open("wb") as fh:
-                for chunk in resp.iter_bytes(chunk_size=65536):
-                    fh.write(chunk)
-                    done += len(chunk)
-                    if progress_cb and total > 0:
-                        pct = min(99, int((done / total) * 100))
-                        progress_cb(pct, f"{label} ({pct}%)")
+        existing_bytes = tmp.stat().st_size if tmp.exists() else 0
+        headers: dict[str, str] = {}
+        if existing_bytes > 0:
+            headers["Range"] = f"bytes={existing_bytes}-"
+
+        with httpx.stream("GET", url, headers=headers, follow_redirects=True, timeout=120.0) as resp:
+            if resp.status_code == 416:
+                existing_bytes = 0
+                tmp.unlink(missing_ok=True)
+                with httpx.stream("GET", url, follow_redirects=True, timeout=120.0) as fresh_resp:
+                    fresh_resp.raise_for_status()
+                    ModelManager._stream_to_part(fresh_resp, tmp, 0, progress_cb, label)
+            else:
+                resp.raise_for_status()
+                append = resp.status_code == 206 and existing_bytes > 0
+                ModelManager._stream_to_part(
+                    resp, tmp, existing_bytes if append else 0, progress_cb, label, append=append
+                )
+
+        if expected_sha256:
+            digest = hashlib.sha256(tmp.read_bytes()).hexdigest().lower()
+            if digest != expected_sha256.lower():
+                tmp.unlink(missing_ok=True)
+                raise ValueError(f"Checksum mismatch for {dest.name}")
+
         tmp.replace(dest)
         if progress_cb:
             progress_cb(100, f"{label} complete")
+
+    @staticmethod
+    def _stream_to_part(
+        resp: httpx.Response,
+        tmp: Path,
+        offset: int,
+        progress_cb: Callable[[int, str], None] | None,
+        label: str,
+        *,
+        append: bool = False,
+    ) -> None:
+        content_len = int(resp.headers.get("content-length", 0))
+        total = offset + content_len if content_len > 0 else 0
+        done = offset
+        mode = "ab" if append else "wb"
+        with tmp.open(mode) as fh:
+            for chunk in resp.iter_bytes(chunk_size=65536):
+                fh.write(chunk)
+                done += len(chunk)
+                if progress_cb and total > 0:
+                    pct = min(99, int((done / total) * 100))
+                    progress_cb(pct, f"{label} ({pct}%)")
 
     def download_vosk_model(self, progress_cb: Callable[[int, str], None] | None = None) -> Path:
         if self.is_vosk_ready():
@@ -206,7 +291,7 @@ class ModelManager:
         self, model_size: str = "base.en", progress_cb: Callable[[int, str], None] | None = None
     ) -> None:
         if progress_cb:
-            progress_cb(10, f"Pre-caching Whisper '{model_size}' (int8 CPU)...")
+            progress_cb(15, f"Downloading Whisper '{model_size}' (int8 CPU)...")
         from faster_whisper import WhisperModel
 
         self.whisper_dir.mkdir(parents=True, exist_ok=True)

@@ -61,4 +61,4 @@ class ReminderSchedulerDaemon:
                 self.poll_once()
             except Exception as exc:
                 log.exception("Scheduler loop error: %s", exc)
-            time.sleep(self._poll_interval_s)
+            self._stop_event.wait(self._poll_interval_s)
