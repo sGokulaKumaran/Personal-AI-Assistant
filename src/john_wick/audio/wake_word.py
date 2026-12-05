@@ -11,33 +11,51 @@ import numpy as np
 
 log = logging.getLogger("john_wick.wake_word")
 
-STANDARD_WAKE_PHRASES = ("hey john", "hey wick", "john wick")
-HAIR_TRIGGER_PHRASES = ("hey john", "hey wick", "john wick", "john", "wick")
-
-_STANDARD_RE = re.compile(
-    r"\b(hey\s+john|hey\s+wick|hey\s+wic|hey\s+wik|hey\s+work|hey\s+weak|hey\s+week|john\s+wick|hey\s+jon|hey\s+rick)\b",
-    re.IGNORECASE,
-)
-_HAIR_RE = re.compile(
-    r"\b(hey\s+john|hey\s+wick|hey\s+wic|hey\s+wik|hey\s+work|john\s+wick|john|wick|wic|jon)\b",
-    re.IGNORECASE,
-)
+STANDARD_WAKE_PHRASES = ("hey hermes",)
+HAIR_TRIGGER_PHRASES = ("hey hermes", "hermes")
 
 
-def matches_wake_phrase(transcript: str, *, hair_trigger: bool = False) -> str | None:
+def _build_wake_phrases(assistant_name: str, *, hair_trigger: bool = False) -> tuple[str, ...]:
+    clean = re.sub(r"[^a-z0-9\s]", "", (assistant_name or "hermes").lower()).strip() or "hermes"
+    if clean == "hermes":
+        return HAIR_TRIGGER_PHRASES if hair_trigger else STANDARD_WAKE_PHRASES
+    phrases = [f"hey {clean}"]
+    if hair_trigger:
+        phrases.append(clean)
+    return tuple(phrases)
+
+
+def matches_wake_phrase(
+    transcript: str,
+    *,
+    hair_trigger: bool = False,
+    assistant_name: str = "Hermes",
+) -> str | None:
     """Fuzzy-match a Whisper-verified transcript against allowed wake phrases."""
     clean = re.sub(r"[^\w\s]", " ", (transcript or "").lower())
     clean = re.sub(r"\s+", " ", clean).strip()
     if not clean:
         return None
-    pattern = _HAIR_RE if hair_trigger else _STANDARD_RE
-    m = pattern.search(clean)
+    name_clean = re.sub(r"[^a-z0-9\s]", "", (assistant_name or "hermes").lower()).strip() or "hermes"
+    if name_clean == "hermes":
+        pattern = (
+            r"\b(hey\s+hermes|hey\s+hermis|hey\s+hermes|hermes|hermis)\b"
+            if hair_trigger
+            else r"\b(hey\s+hermes|hey\s+hermis)\b"
+        )
+        m = re.search(pattern, clean, re.IGNORECASE)
+        if not m:
+            return None
+        matched = m.group(1)
+        return "hey hermes" if "hey" in matched or not hair_trigger else "hermes"
+
+    escaped = re.escape(name_clean)
+    pattern = rf"\b(hey\s+{escaped}|{escaped})\b" if hair_trigger else rf"\b(hey\s+{escaped})\b"
+    m = re.search(pattern, clean, re.IGNORECASE)
     if not m:
         return None
     matched = m.group(1)
-    if any(k in matched for k in ("wic", "wik", "work", "weak", "week", "rick")):
-        return "hey wick" if "hey" in matched or not hair_trigger else "wick"
-    return "hey john" if "hey" in matched or not hair_trigger else "john"
+    return f"hey {name_clean}" if "hey" in matched or not hair_trigger else name_clean
 
 
 class VoskWakeWordSpotter:
@@ -50,6 +68,7 @@ class VoskWakeWordSpotter:
         self._recognizer = None
         self._partial_recognizer = None
         self._hair_trigger = False
+        self._assistant_name = "Hermes"
 
     @property
     def is_available(self) -> bool:
@@ -66,7 +85,8 @@ class VoskWakeWordSpotter:
             if self._model is None:
                 self._model = Model(str(self.model_dir))
             self._hair_trigger = hair_trigger
-            grammar = list(HAIR_TRIGGER_PHRASES if hair_trigger else STANDARD_WAKE_PHRASES) + ["[unk]"]
+            distractors = ["hello", "hello there", "how is the weather", "what time is it", "good morning", "[unk]"]
+            grammar = list(_build_wake_phrases(self._assistant_name, hair_trigger=hair_trigger)) + distractors
             self._recognizer = KaldiRecognizer(self._model, self.sample_rate, json.dumps(grammar))
             self._partial_recognizer = KaldiRecognizer(self._model, self.sample_rate)
             return True
@@ -79,6 +99,13 @@ class VoskWakeWordSpotter:
     def set_hair_trigger(self, enabled: bool) -> None:
         if enabled != self._hair_trigger or self._recognizer is None:
             self.load(hair_trigger=enabled)
+
+    def set_assistant_name(self, name: str) -> None:
+        clean = (name or "Hermes").strip() or "Hermes"
+        if clean != self._assistant_name:
+            self._assistant_name = clean
+            if self._recognizer is not None:
+                self.load(hair_trigger=self._hair_trigger)
 
     def reset(self) -> None:
         for rec in (self._recognizer, self._partial_recognizer):
@@ -102,7 +129,7 @@ class VoskWakeWordSpotter:
 
             if not text:
                 return None
-            allowed = HAIR_TRIGGER_PHRASES if self._hair_trigger else STANDARD_WAKE_PHRASES
+            allowed = _build_wake_phrases(self._assistant_name, hair_trigger=self._hair_trigger)
             for phrase in allowed:
                 if text == phrase or phrase in text.split("[unk]")[0].strip():
                     self._recognizer.Reset()

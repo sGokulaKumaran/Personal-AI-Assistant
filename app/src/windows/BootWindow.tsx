@@ -20,7 +20,7 @@ export const BootWindow: React.FC = () => {
   const [mics, setMics] = useState<Array<{ index: number; name: string; is_default: boolean }>>([]);
   const [selectedMic, setSelectedMic] = useState<number | null>(null);
   const [calibCount, setCalibCount] = useState(0);
-  const [calibMsg, setCalibMsg] = useState("Click Start Calibration and say 'Hey John' 3 times.");
+  const [calibMsg, setCalibMsg] = useState("Click Start Calibration and say 'Hey Hermes' 3 times.");
   const [geminiKey, setGeminiKey] = useState("");
   const [groqKey, setGroqKey] = useState("");
   const [apiStatus, setApiStatus] = useState("");
@@ -72,7 +72,7 @@ export const BootWindow: React.FC = () => {
     let hits = 0;
     setCalibCount(0);
     for (let i = 1; i <= 3; i++) {
-      setCalibMsg(`Listening (${i}/3)... Say "Hey John" or "Hey Wick"`);
+      setCalibMsg(`Listening (${i}/3)... Say "Hey Hermes"`);
       const res = await sidecar
         .call<{ ok: boolean; phrase?: string }>("calibrate.start", { device_index: selectedMic })
         .catch(() => ({ ok: false }));
@@ -133,10 +133,10 @@ export const BootWindow: React.FC = () => {
         <div data-tauri-drag-region className="flex items-center justify-between border-b border-[#00E5FF]/20 pb-3 cursor-move">
           <div>
             <div className="font-orbitron text-base text-[#00E5FF] tracking-widest">
-              JOHN WICK // SYSTEM BOOT SEQUENCE
+              HERMES // SYSTEM BOOT SEQUENCE
             </div>
             <div className="text-xs font-mono-tech text-[#E6FBFF]/60">
-              INITIALIZING HOLOGRAPHIC VOICE & SECURITY ARCHITECTURE
+              INITIALIZING HOLOGRAPHIC VOICE & SECURITY ARCHITECTURE • v2.0
             </div>
           </div>
           <button type="button" onClick={() => void finishBoot()} className="holo-btn px-3 py-1 rounded text-xs font-mono-tech">
@@ -175,7 +175,7 @@ export const BootWindow: React.FC = () => {
               <div className="text-[#00E5FF]">&gt; CHECKING JOB OBJECT SIDECAR ISOLATION... OK</div>
               <div className="text-[#00E5FF]">&gt; CHECKING POLICY GATE &amp; PATH GUARD... OK</div>
               <div className="text-[#E6FBFF]/80 mt-3">
-                Welcome to John Wick v2. This boot sequence installs your offline wake-word &amp; British butler voice models, calibrates your microphone, and validates your API router so voice never fails silently.
+                Welcome to Hermes. This boot sequence installs your offline wake-word &amp; British butler voice models, calibrates your microphone, and validates your API router so voice never fails silently.
               </div>
               <div className="pt-2">
                 <button
@@ -208,7 +208,7 @@ export const BootWindow: React.FC = () => {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 text-xs font-mono-tech">
                 {[
-                  ["Vosk Wake-Word ('Hey John' / 'Hey Wick')", status?.vosk_ready],
+                  ["Vosk Wake-Word ('Hey Hermes')", status?.vosk_ready],
                   ["Whisper Tiny (Stage-2 Wake Verifier)", status?.whisper_tiny_ready],
                   ["Whisper Base (Command Transcription)", status?.whisper_base_ready],
                   ["Piper British Butler Voice (en_GB-alan)", status?.active_voice_ready],

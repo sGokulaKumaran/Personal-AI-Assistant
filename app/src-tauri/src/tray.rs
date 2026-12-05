@@ -20,7 +20,7 @@ pub fn setup_tray(app: &AppHandle, state: SharedSidecar) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     let lockdown = MenuItem::with_id(app, "lockdown", "Toggle Excommunicado Lockdown", true, None::<&str>)
         .map_err(|e| e.to_string())?;
-    let quit = MenuItem::with_id(app, "quit", "Quit John Wick", true, None::<&str>)
+    let quit = MenuItem::with_id(app, "quit", "Quit Hermes", true, None::<&str>)
         .map_err(|e| e.to_string())?;
 
     let sep1 = PredefinedMenuItem::separator(app).map_err(|e| e.to_string())?;
@@ -39,7 +39,7 @@ pub fn setup_tray(app: &AppHandle, state: SharedSidecar) -> Result<(), String> {
 
     TrayIconBuilder::new()
         .icon(icon)
-        .tooltip("John Wick — JARVIS HUD")
+        .tooltip("Hermes — JARVIS HUD")
         .menu(&menu)
         .on_menu_event(move |app_handle, event| match event.id.as_ref() {
             "summon" => {

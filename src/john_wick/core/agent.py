@@ -97,9 +97,18 @@ class JohnWickAgent:
     def _build_system_prompt(self) -> str:
         aliases = self._whitelist.list_all_aliases()
         loadouts = self._loadouts.list_names()
+        prefs = self._get_settings().preferences
+        assistant_name = (prefs.assistant_name or "Hermes").strip()
+        callsign = (prefs.user_callsign or "Sir").strip()
+        style_hint = {
+            "concise": "Ultra-brief, direct 1-sentence answers.",
+            "detailed": "Thorough, informative answers in display_markdown with a crisp spoken_reply.",
+            "tactical": "Calm, ultra-concise, precision JARVIS-style tactical tone.",
+        }.get(prefs.response_style, "Calm, ultra-concise, precision JARVIS-style tactical tone.")
         now_local = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M (%Z)")
         return (
-            "You are John Wick, a calm, ultra-concise, precision Windows desktop assistant ('The Continental').\n"
+            f"You are {assistant_name}, a personal Windows desktop AI assistant addressing the user as '{callsign}'.\n"
+            f"Style: {style_hint}\n"
             f"Current local time: {now_local}.\n"
             f"Whitelisted apps & folders: {', '.join(aliases) or 'none'}.\n"
             f"Available Tactical Loadouts: {', '.join(loadouts) or 'none'}.\n"

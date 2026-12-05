@@ -1,5 +1,6 @@
 import React from "react";
 import type { PipelineStateName } from "../lib/protocol";
+import { useJarvisStore } from "../state/store";
 
 interface IdleOrbProps {
   pipelineState: PipelineStateName;
@@ -12,6 +13,7 @@ export const IdleOrb: React.FC<IdleOrbProps> = ({
   healthStatus,
   onClick,
 }) => {
+  const assistantName = useJarvisStore((s) => s.settings?.preferences?.assistant_name) || "Hermes";
   const isLockdown = pipelineState === "lockdown";
   const ringColor = isLockdown ? "#FF2E4D" : "#00E5FF";
   const dotColor =
@@ -27,7 +29,7 @@ export const IdleOrb: React.FC<IdleOrbProps> = ({
       onClick={onClick}
       aria-label="Summon JARVIS HUD"
       className="group relative w-20 h-20 rounded-full flex items-center justify-center cursor-pointer bg-transparent border-0 outline-none"
-      title="John Wick // Click to summon HUD"
+      title={`${assistantName} // Click to summon HUD`}
     >
       <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_12px_rgba(0,229,255,0.65)]">
         <circle cx="50" cy="50" r="42" fill="rgba(2,10,16,0.85)" stroke={ringColor} strokeWidth="1.5" strokeOpacity="0.65" />

@@ -28,7 +28,9 @@ from john_wick.audio.wake_word import VoskWakeWordSpotter
 from john_wick.config import (
     AppPaths,
     AppSettings,
+    PreferencesConfig,
     read_non_secret_env_file,
+    set_windows_startup,
 )
 from john_wick.core.agent import JohnWickAgent
 from john_wick.core.router import ModelRouter
@@ -84,8 +86,9 @@ def start_parent_watchdog(parent_pid: int) -> None:
 class JohnWickCore:
     """Headless orchestrator wiring Vault, DB, Router, Execution, Audio, and WS Server."""
 
-    def __init__(self, paths: AppPaths) -> None:
+    def __init__(self, paths: AppPaths, *, dev_mode: bool = False) -> None:
         self.paths = paths
+        self._dev_mode = dev_mode
         self.paths.ensure_dirs()
         self.event_bus = EventBus()
 
@@ -254,6 +257,29 @@ class JohnWickCore:
             updated = AppSettings.model_validate(merged)
             self.save_settings(updated)
             return {"settings": updated.model_dump(mode="json")}
+
+        if c == "get_preferences":
+            return {"preferences": self.get_settings().preferences.model_dump(mode="json")}
+
+        if c == "set_preferences":
+            patch = args.get("preferences") or args
+            current = self.get_settings()
+            merged_prefs = current.preferences.model_dump(mode="json")
+            for k, v in patch.items():
+                if k in merged_prefs:
+                    merged_prefs[k] = v
+            new_prefs = PreferencesConfig.model_validate(merged_prefs)
+            current.preferences = new_prefs
+            current.start_with_windows = new_prefs.auto_start_windows
+            self.save_settings(current)
+            if new_prefs.auto_sync_wake_word and self.pipeline is not None:
+                self.pipeline.set_assistant_name(new_prefs.assistant_name)
+            startup_msg = ""
+            if not self._dev_mode:
+                _, startup_msg = set_windows_startup(new_prefs.auto_start_windows)
+            prefs_dict = new_prefs.model_dump(mode="json")
+            self.event_bus.publish("preferences_updated", prefs_dict)
+            return {"preferences": prefs_dict, "startup_status": startup_msg}
 
         if c == "vault.status":
             from john_wick.security.vault import SUPPORTED_PROVIDERS
@@ -549,7 +575,7 @@ async def run_sidecar(
     if parent_pid > 0:
         start_parent_watchdog(parent_pid)
 
-    core = JohnWickCore(paths)
+    core = JohnWickCore(paths, dev_mode=dev_mode)
     shutdown_ev = asyncio.Event()
     core._shutdown_event = shutdown_ev
 
@@ -578,7 +604,7 @@ async def run_sidecar(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="John Wick v2 Headless Sidecar")
+    parser = argparse.ArgumentParser(description="Hermes Headless Sidecar")
     parser.add_argument("--self-check", action="store_true")
     parser.add_argument("--dev", action="store_true")
     parser.add_argument("--data-dir", type=str, default=None)
@@ -588,7 +614,7 @@ def main() -> int:
     paths = AppPaths(data_dir=data_path)
 
     if args.self_check:
-        core = JohnWickCore(paths)
+        core = JohnWickCore(paths, dev_mode=dev_mode)
         telem = core.system_tools.get_telemetry()
         core.db.close()
         print(f"SELF_CHECK_OK | cpu={telem['cpu_percent']}% ram={telem['ram_percent']}%")

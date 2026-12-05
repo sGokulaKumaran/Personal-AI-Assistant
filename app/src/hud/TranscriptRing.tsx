@@ -1,4 +1,5 @@
 import React from "react";
+import { useJarvisStore } from "../state/store";
 
 interface TranscriptRingProps {
   partialText: string;
@@ -13,7 +14,8 @@ export const TranscriptRing: React.FC<TranscriptRingProps> = ({
   replyWords,
   fallbackReply,
 }) => {
-  const ringLabel = (partialText || finalText || 'SAY "HEY JOHN" OR "HEY WICK"').toUpperCase();
+  const assistantName = useJarvisStore((s) => s.settings?.preferences?.assistant_name) || "Hermes";
+  const ringLabel = (partialText || finalText || `SAY "HEY ${assistantName.toUpperCase()}"`).toUpperCase();
   const displayReply = replyWords.length > 0 ? replyWords.join(" ") : fallbackReply;
 
   return (

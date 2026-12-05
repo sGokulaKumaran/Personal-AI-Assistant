@@ -40,10 +40,9 @@ def test_synthesized_voice_wake_stt_and_routing(tmp_path) -> None:
 
     stt = FasterWhisperSTT(mm.whisper_dir, model_size="base.en")
 
-    # 1. Positive wake phrases ("Hey John", "Hey Wick") & negative ("hello there")
+    # 1. Positive wake phrase ("Hey Hermes") & negative ("hello there")
     for phrase, should_wake in [
-        ("Hey John.", True),
-        ("Hey Wick.", True),
+        ("Hey Hermes.", True),
         ("Hello there, how is the weather today.", False),
     ]:
         pcm_raw, sr = tts.synthesize_to_pcm(phrase, voice_id="jarvis_butler")
@@ -69,8 +68,8 @@ def test_synthesized_voice_wake_stt_and_routing(tmp_path) -> None:
         else:
             assert hit is None, f"Unexpected false wake '{hit}' for negative phrase '{phrase}'"
 
-    # 2. Full command: "Hey John, open downloads" -> Whisper STT -> ModelRouter
-    cmd_pcm_raw, cmd_sr = tts.synthesize_to_pcm("Hey John, open downloads.", voice_id="jarvis_butler")
+    # 2. Full command: "Hey Hermes, open downloads" -> Whisper STT -> ModelRouter
+    cmd_pcm_raw, cmd_sr = tts.synthesize_to_pcm("Hey Hermes, open downloads.", voice_id="jarvis_butler")
     cmd_16k = _resample_linear(cmd_pcm_raw, cmd_sr, 16000)
     cmd_f32 = np.concatenate([cmd_16k, np.zeros(6000, dtype=np.int16)]).astype(np.float32) / 32768.0
 

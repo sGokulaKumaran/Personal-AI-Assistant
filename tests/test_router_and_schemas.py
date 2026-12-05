@@ -12,6 +12,7 @@ from john_wick.core.schemas import AssistantTurnOutput, parse_assistant_output
 
 
 def test_complexity_classifier_3_tiers_and_voice_cues() -> None:
+    assert ComplexityClassifier.classify("hey hermes") == RouteTier.REFLEX
     assert ComplexityClassifier.classify("hey john") == RouteTier.REFLEX
     assert ComplexityClassifier.classify("open downloads") == RouteTier.REFLEX
     assert ComplexityClassifier.classify("set a reminder in 1 hour to check build") == RouteTier.REFLEX
@@ -31,6 +32,18 @@ def test_complexity_classifier_3_tiers_and_voice_cues() -> None:
     # Voice override cues
     assert ComplexityClassifier.classify("quick summarize quantum computing") == RouteTier.REFLEX
     assert ComplexityClassifier.classify("deep check my day schedule") == RouteTier.HIGH_TABLE
+
+
+def test_dynamic_wake_phrase_and_preferences_defaults() -> None:
+    from john_wick.audio.wake_word import matches_wake_phrase
+    from john_wick.config import AppSettings
+
+    s = AppSettings()
+    assert s.preferences.assistant_name == "Hermes"
+    assert s.preferences.hud_accent == "cyan"
+    assert matches_wake_phrase("Hey Hermes, open downloads") == "hey hermes"
+    assert matches_wake_phrase("Hey Jarvis, check battery", assistant_name="Jarvis") == "hey jarvis"
+    assert matches_wake_phrase("Jarvis check battery", hair_trigger=True, assistant_name="Jarvis") == "jarvis"
 
 
 def test_strict_schema_rejects_extra_or_unknown_tools() -> None:

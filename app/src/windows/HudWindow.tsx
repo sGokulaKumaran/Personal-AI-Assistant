@@ -193,7 +193,7 @@ export const HudWindow: React.FC = () => {
         >
           <div className="flex items-center gap-2">
             <span className="font-orbitron text-xs tracking-widest text-[#00E5FF]">
-              JOHN WICK // JARVIS HUD
+              {(settings?.preferences?.assistant_name || "Hermes").toUpperCase()} // JARVIS HUD
             </span>
             <span
               data-testid="hud-state-badge"

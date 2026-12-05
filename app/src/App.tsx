@@ -3,11 +3,48 @@ import type {
   AppSettingsPayload,
   GateRequest,
   PipelineStateName,
+  PreferencesPayload,
   ReminderItem,
   RouterTrace,
   TurnResult,
   WindowRole,
 } from "./lib/protocol";
+
+const ACCENT_PALETTES: Record<string, { holo: string; dim: string; soft: string; glow: string }> = {
+  cyan: {
+    holo: "#00e5ff",
+    dim: "rgba(0, 229, 255, 0.22)",
+    soft: "rgba(0, 229, 255, 0.08)",
+    glow: "0 0 14px rgba(0, 229, 255, 0.55)",
+  },
+  gold: {
+    holo: "#f59e0b",
+    dim: "rgba(245, 158, 11, 0.24)",
+    soft: "rgba(245, 158, 11, 0.09)",
+    glow: "0 0 14px rgba(245, 158, 11, 0.55)",
+  },
+  emerald: {
+    holo: "#10b981",
+    dim: "rgba(16, 185, 129, 0.24)",
+    soft: "rgba(16, 185, 129, 0.09)",
+    glow: "0 0 14px rgba(16, 185, 129, 0.55)",
+  },
+  crimson: {
+    holo: "#f43f5e",
+    dim: "rgba(244, 63, 94, 0.24)",
+    soft: "rgba(244, 63, 94, 0.09)",
+    glow: "0 0 14px rgba(244, 63, 94, 0.55)",
+  },
+};
+
+export function applyHudAccent(accent?: string): void {
+  const pal = ACCENT_PALETTES[accent ?? "cyan"] ?? ACCENT_PALETTES.cyan;
+  const root = document.documentElement.style;
+  root.setProperty("--holo", pal.holo);
+  root.setProperty("--holo-dim", pal.dim);
+  root.setProperty("--holo-soft", pal.soft);
+  root.setProperty("--holo-glow", pal.glow);
+}
 import { getWsConfig, listenTauriEvent, openWindow, setHudTier } from "./lib/tauri";
 import { sidecar } from "./lib/ws";
 import { hudSfx } from "./sound/sfx";
@@ -104,6 +141,14 @@ export const App: React.FC = () => {
             data as { kind: string; target: string; percent: number; message: string }
           );
           break;
+        case "preferences_updated": {
+          const prefs = data as unknown as PreferencesPayload;
+          applyHudAccent(prefs.hud_accent);
+          if (store.settings) {
+            store.setSettings({ ...store.settings, preferences: prefs });
+          }
+          break;
+        }
         case "ui_action":
           if (role === "hud") {
             if (data.action === "collapse") {
@@ -133,6 +178,11 @@ export const App: React.FC = () => {
           if (sRes?.settings) {
             store.setSettings(sRes.settings);
             hudSfx.enabled = sRes.settings.ui_sounds;
+            applyHudAccent(sRes.settings.preferences?.hud_accent);
+            if (role === "hud" && sRes.settings.preferences?.launch_minimized) {
+              store.setHudTier("idle");
+              void setHudTier("idle");
+            }
           }
         }
       } catch {

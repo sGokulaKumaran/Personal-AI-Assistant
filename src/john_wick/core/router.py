@@ -376,9 +376,9 @@ class ModelRouter:
         text = (utterance or "").strip()
         lower = text.lower()
 
-        if re.match(r"^(hey|hi|hello|yo)(\s+(john|wick|john wick))?[!.\s]*$", lower):
+        if re.match(r"^(hey|hi|hello|yo)(\s+(hermes|john|wick|john wick))?[!.\s]*$", lower):
             return AssistantTurnOutput(
-                spoken_reply="At your service, sir. All systems are standing by.",
+                spoken_reply="At your service, sir. Hermes is standing by.",
                 ui_card=UICardType.MINIMAL_SPEECH,
                 orb_animation=OrbAnimationPreset.GOLD_PULSE_CALM,
                 display_markdown="Standing by in Sentinel mode.",

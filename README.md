@@ -6,12 +6,13 @@
 
 </div>
 
-> **Hello! Welcome to my new project — John Wick v2**, a personal **JARVIS-inspired AI assistant** I built to handle my day-to-day Windows desktop tasks by voice, powered by a 3D WebGL holographic HUD, local speech engines, and hardware-backed security.
+> **Hello! Welcome to my new project — Hermes**, a personal **JARVIS-inspired AI assistant** I built to handle my day-to-day Windows desktop tasks by voice, powered by a 3D WebGL holographic HUD, local speech engines, and hardware-backed security.
 
 ### What It Handles Day-to-Day
-- **Hands-Free Voice Wake:** Say `"Hey John"` or `"Hey Wick"` anytime — runs silently in the system tray with **0 MB idle VRAM**.
+- **Hands-Free Voice Wake:** Say `"Hey Hermes"` anytime (or rename the assistant & wake word in Preferences) — runs silently in the system tray with **0 MB idle VRAM**.
 - **Apps, Folders & Loadouts:** Open whitelisted apps, directories, or coordinated multi-app workspaces in one command.
 - **Persistent Reminders & Weather:** Schedule relative, recurring, or departure-math reminders in SQLite WAL (survives restarts & sleep), plus zero-key live weather and web intel.
+- **Personalization & Preferences:** Customize the assistant's name, your callsign (`"Sir"` / custom), response style (`Concise` / `Detailed` / `Tactical`), HUD accent theme (`Cyan` / `Gold` / `Emerald` / `Crimson`), and Windows auto-start right inside Workshop.
 - **Hardware-Locked Security:** Encrypted `DPAPI + AES-256-GCM` API vault and a **Crimson Mouse-Only Gate** that blocks keyboard shortcuts on sensitive actions.
 
 ![](docs/assets/holo-divider.svg)
@@ -22,7 +23,7 @@
   <tr>
     <td width="50%" align="center">
       <b>HUD Directives &amp; Full-Screen Command Center</b><br/><br/>
-      <img src="docs/assets/demo-hud.gif" alt="John Wick HUD and FullHUD Live Demo" width="100%"/>
+      <img src="docs/assets/demo-hud.gif" alt="Hermes HUD and FullHUD Live Demo" width="100%"/>
       <br/><sub>Chrono reminders, live telemetry diagnostics, and one-click expansion into the Full-Screen Holographic HUD.</sub>
     </td>
     <td width="50%" align="center">
@@ -39,7 +40,7 @@
 
 | Pillar | How It Works |
 | :--- | :--- |
-| **Two-Stage Local Voice** | `Vosk` listens phonetically for `"Hey John"` / `"Hey Wick"`; `faster-whisper` (`CPU int8`) verifies and transcribes; `Piper TTS` (`en_GB-alan-medium` default) speaks back with 30 Hz RMS lip-sync. |
+| **Two-Stage Local Voice** | `Vosk` listens phonetically for `"Hey Hermes"` (auto-synced with your custom Assistant Name); `faster-whisper` (`CPU int8`) verifies and transcribes; `Piper TTS` (`en_GB-alan-medium` default) speaks back with 30 Hz RMS lip-sync. |
 | **3-Tier Model Router** | Routes automatically between **Reflex** (greetings/launches), **Balanced** (reminders/diagnostics), and **High-Table** (web intel/reasoning) — with `"quick"` / `"deep"` voice overrides and automatic failover. |
 | **Native Tauri v2 Shell** | Rust host manages a Windows **Job Object** (`KILL_ON_JOB_CLOSE`), tray hide/summon, and instant exit with zero orphan Python processes. |
 | **Zero Destructive Primitives** | `os.remove`, `shutil.rmtree`, and `shell=True` are banned in execution code (AST-verified) and gated behind physical mouse clicks. |
@@ -50,7 +51,7 @@
 ```mermaid
 flowchart LR
     subgraph L1["Layer 1: Local Audio & Wake-Word"]
-        MIC["Microphone Stream"] --> VOSK["Stage 1: Vosk Phonetic Wake\n'Hey John' / 'Hey Wick'"]
+        MIC["Microphone Stream"] --> VOSK["Stage 1: Vosk Phonetic Wake\n'Hey Hermes'"]
         VOSK --> WISP["Stage 2: Faster-Whisper\nCPU int8 Verification & STT"]
         PIPER["Piper TTS\n30 Hz RMS + Word Sync"] --> SPK["Audio Output"]
     end
@@ -139,7 +140,7 @@ flowchart LR
 ## Quick Start &amp; Build
 
 ### Windows Installer (End Users)
-Run `app/src-tauri/target/release/bundle/nsis/JohnWick_2.0.0_x64-setup.exe`, launch **John Wick**, and complete the 5-step Boot Wizard.
+Run `app/src-tauri/target/release/bundle/nsis/Hermes_2.0.0_x64-setup.exe` (or build via `scripts/build.ps1`), launch **Hermes**, and complete the 5-step Boot Wizard.
 
 ### Developer Setup
 **Prerequisites:** Windows 10/11, Python 3.11+, Node.js 20+, Rust (`cargo` + `rustc`), and WebView2 Runtime.
@@ -193,5 +194,5 @@ cd app; npx playwright test
 ---
 
 <div align="center">
-  <sub>Built for Windows Desktop Automation • Released under the <b>MIT License</b></sub>
+  <sub>Hermes v2.0 • Built for Windows Desktop Automation • Released under the <b>MIT License</b></sub>
 </div>

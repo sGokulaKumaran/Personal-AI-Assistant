@@ -6,7 +6,7 @@ import json
 import os
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -58,6 +58,20 @@ class RouterConfig(BaseModel):
     custom_openai_base_url: str = "https://openrouter.ai/api/v1"
 
 
+class PreferencesConfig(BaseModel):
+    """User-configurable identity, style, and desktop behavior preferences."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    assistant_name: str = "Hermes"
+    user_callsign: str = "Sir"
+    response_style: Literal["concise", "detailed", "tactical"] = "tactical"
+    hud_accent: Literal["cyan", "gold", "emerald", "crimson"] = "cyan"
+    auto_sync_wake_word: bool = True
+    auto_start_windows: bool = False
+    launch_minimized: bool = False
+
+
 class AppSettings(BaseModel):
     """Persistent user settings stored in SQLite app_settings table."""
 
@@ -84,6 +98,7 @@ class AppSettings(BaseModel):
     invalid_models: dict[str, list[str]] = Field(default_factory=dict)
     kill_switches: CriticalKillSwitches = Field(default_factory=CriticalKillSwitches)
     router: RouterConfig = Field(default_factory=RouterConfig)
+    preferences: PreferencesConfig = Field(default_factory=PreferencesConfig)
 
 
 def get_project_root() -> Path:
@@ -127,7 +142,7 @@ def set_windows_startup(enabled: bool, python_exe: Path | None = None, script_pa
         import winreg
 
         run_key_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
-        app_name = "JohnWickContinentalAssistant"
+        app_name = "HermesAssistant"
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, run_key_path, 0, winreg.KEY_ALL_ACCESS) as key:
             if enabled:
                 import sys

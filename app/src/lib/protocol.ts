@@ -96,6 +96,16 @@ export interface WeatherData {
   error?: string;
 }
 
+export interface PreferencesPayload {
+  assistant_name: string;
+  user_callsign: string;
+  response_style: "concise" | "detailed" | "tactical";
+  hud_accent: "cyan" | "gold" | "emerald" | "crimson";
+  auto_sync_wake_word: boolean;
+  auto_start_windows: boolean;
+  launch_minimized: boolean;
+}
+
 export interface AppSettingsPayload {
   background_mode: "always_on_sentinel" | "hotkey_stealth";
   start_with_windows: boolean;
@@ -127,4 +137,5 @@ export interface AppSettingsPayload {
     high_table: { provider: string; model: string };
     custom_openai_base_url: string;
   };
+  preferences?: PreferencesPayload;
 }

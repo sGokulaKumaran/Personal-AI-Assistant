@@ -79,7 +79,7 @@ fn main() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("Failed building John Wick Tauri application");
+        .expect("Failed building Hermes Tauri application");
 
     app.run(move |_app_handle, event| {
         if let RunEvent::Exit = event {

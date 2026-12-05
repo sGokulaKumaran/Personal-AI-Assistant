@@ -8,17 +8,20 @@ import {
   Network,
   Power,
   Shield,
+  Sliders,
   X,
 } from "lucide-react";
 import { useJarvisStore } from "../../state/store";
+import { applyHudAccent } from "../../App";
 import { closeWindow, openWindow, quitApp } from "../../lib/tauri";
 import { sidecar } from "../../lib/ws";
-import type { AppSettingsPayload, ReminderItem } from "../../lib/protocol";
+import type { AppSettingsPayload, PreferencesPayload, ReminderItem } from "../../lib/protocol";
 
 type ModuleKey =
   | "vault"
   | "router"
   | "voice"
+  | "preferences"
   | "security"
   | "whitelist"
   | "reminders"
@@ -43,6 +46,15 @@ export const WorkshopWindow: React.FC = () => {
   const [loadouts, setLoadouts] = useState<Array<{ name: string; description: string }>>([]);
   const [audit, setAudit] = useState<Array<Record<string, unknown>>>([]);
   const [note, setNote] = useState("");
+  const [prefsDraft, setPrefsDraft] = useState<PreferencesPayload>({
+    assistant_name: "Hermes",
+    user_callsign: "Sir",
+    response_style: "tactical",
+    hud_accent: "cyan",
+    auto_sync_wake_word: true,
+    auto_start_windows: false,
+    launch_minimized: false,
+  });
 
   const loadAll = async () => {
     try {
@@ -56,6 +68,9 @@ export const WorkshopWindow: React.FC = () => {
         sidecar.call<{ entries: typeof audit }>("audit.list", { limit: 60 }),
       ]);
       setSettings(sRes.settings);
+      if (sRes.settings.preferences) {
+        setPrefsDraft(sRes.settings.preferences);
+      }
       setVaultStatus(vRes);
       setModelsStatus(mRes);
       setWhitelist(wRes.entries);
@@ -84,6 +99,7 @@ export const WorkshopWindow: React.FC = () => {
     { id: "vault", label: "VAULT", icon: KeyRound },
     { id: "router", label: "ROUTER", icon: Network },
     { id: "voice", label: "VOICE LAB", icon: Mic },
+    { id: "preferences", label: "PREFERENCES", icon: Sliders },
     { id: "security", label: "SECURITY", icon: Shield },
     { id: "whitelist", label: "WHITELIST", icon: FolderCheck },
     { id: "reminders", label: "CHRONO", icon: Clock },
@@ -524,6 +540,135 @@ export const WorkshopWindow: React.FC = () => {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {activeMod === "preferences" && (
+              <div className="space-y-4">
+                <h2 className="font-orbitron text-sm text-[#00E5FF]">PREFERENCES &amp; PERSONALIZATION</h2>
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <label className="holo-glass rounded-lg p-3 flex flex-col gap-1.5">
+                    <span className="font-orbitron text-[11px] text-[#00E5FF]">Assistant Name</span>
+                    <input
+                      type="text"
+                      aria-label="Assistant Name"
+                      value={prefsDraft.assistant_name}
+                      onChange={(e) => setPrefsDraft({ ...prefsDraft, assistant_name: e.target.value })}
+                      className="bg-[#02070B]/80 border border-[#00E5FF]/30 rounded px-2.5 py-1.5 text-[#E6FBFF] outline-none focus:border-[#00E5FF]"
+                    />
+                  </label>
+                  <label className="holo-glass rounded-lg p-3 flex flex-col gap-1.5">
+                    <span className="font-orbitron text-[11px] text-[#00E5FF]">User Callsign</span>
+                    <input
+                      type="text"
+                      aria-label="User Callsign"
+                      value={prefsDraft.user_callsign}
+                      onChange={(e) => setPrefsDraft({ ...prefsDraft, user_callsign: e.target.value })}
+                      className="bg-[#02070B]/80 border border-[#00E5FF]/30 rounded px-2.5 py-1.5 text-[#E6FBFF] outline-none focus:border-[#00E5FF]"
+                    />
+                  </label>
+                </div>
+
+                <div className="holo-glass rounded-lg p-3 space-y-2 text-xs">
+                  <div className="font-orbitron text-[11px] text-[#00E5FF]">Response Style</div>
+                  <div className="flex gap-2">
+                    {(
+                      [
+                        ["concise", "Concise"],
+                        ["detailed", "Detailed"],
+                        ["tactical", "Tactical-JARVIS"],
+                      ] as const
+                    ).map(([val, label]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setPrefsDraft({ ...prefsDraft, response_style: val })}
+                        className={`px-3 py-1.5 rounded border font-mono-tech cursor-pointer ${
+                          prefsDraft.response_style === val
+                            ? "border-[#00E5FF] bg-[#00E5FF]/20 text-[#E6FBFF]"
+                            : "border-[#00E5FF]/25 text-[#E6FBFF]/65"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="holo-glass rounded-lg p-3 space-y-2 text-xs">
+                  <div className="font-orbitron text-[11px] text-[#00E5FF]">HUD Accent Theme</div>
+                  <div className="flex gap-2">
+                    {(
+                      [
+                        ["cyan", "Cyan", "#00e5ff"],
+                        ["gold", "Gold", "#f59e0b"],
+                        ["emerald", "Emerald", "#10b981"],
+                        ["crimson", "Crimson", "#f43f5e"],
+                      ] as const
+                    ).map(([val, label, hex]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        onClick={() => setPrefsDraft({ ...prefsDraft, hud_accent: val })}
+                        className={`px-3 py-1.5 rounded border flex items-center gap-2 font-mono-tech cursor-pointer ${
+                          prefsDraft.hud_accent === val
+                            ? "border-[#E6FBFF] bg-white/10 text-[#E6FBFF]"
+                            : "border-white/15 text-[#E6FBFF]/65"
+                        }`}
+                      >
+                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: hex }} />
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="holo-glass rounded-lg p-3 space-y-2.5 text-xs">
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span>Auto-sync wake word (&quot;hey &lt;name&gt;&quot;)</span>
+                    <input
+                      type="checkbox"
+                      checked={prefsDraft.auto_sync_wake_word}
+                      onChange={(e) => setPrefsDraft({ ...prefsDraft, auto_sync_wake_word: e.target.checked })}
+                    />
+                  </label>
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span>Auto-start on Windows login</span>
+                    <input
+                      type="checkbox"
+                      checked={prefsDraft.auto_start_windows}
+                      onChange={(e) => setPrefsDraft({ ...prefsDraft, auto_start_windows: e.target.checked })}
+                    />
+                  </label>
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <span>Launch minimized to system tray</span>
+                    <input
+                      type="checkbox"
+                      checked={prefsDraft.launch_minimized}
+                      onChange={(e) => setPrefsDraft({ ...prefsDraft, launch_minimized: e.target.checked })}
+                    />
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await sidecar.call<{ preferences: PreferencesPayload }>("set_preferences", {
+                      preferences: prefsDraft,
+                    });
+                    if (res?.preferences) {
+                      setPrefsDraft(res.preferences);
+                      applyHudAccent(res.preferences.hud_accent);
+                      if (settings) {
+                        setSettings({ ...settings, preferences: res.preferences });
+                      }
+                    }
+                    setNote("Preferences saved & applied live.");
+                  }}
+                  className="holo-btn px-4 py-2 rounded font-orbitron text-xs"
+                >
+                  Save Preferences
+                </button>
               </div>
             )}
 

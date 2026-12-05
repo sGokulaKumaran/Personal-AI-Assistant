@@ -15,6 +15,8 @@ CommandName = Literal[
     "shutdown",
     "settings.get",
     "settings.set",
+    "get_preferences",
+    "set_preferences",
     "vault.status",
     "vault.set",
     "vault.clear",
@@ -64,6 +66,7 @@ EventName = Literal[
     "download_progress",
     "health",
     "ui_action",
+    "preferences_updated",
     "error",
 ]
 

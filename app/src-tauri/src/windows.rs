@@ -126,7 +126,7 @@ pub fn ensure_window(app: &AppHandle, label: &str) -> Result<WebviewWindow, Stri
 
     let win = match label {
         "workshop" => builder
-            .title("John Wick // Stark Workshop")
+            .title("Hermes // Workshop")
             .inner_size(1180.0, 760.0)
             .center()
             .build(),
@@ -138,13 +138,13 @@ pub fn ensure_window(app: &AppHandle, label: &str) -> Result<WebviewWindow, Stri
             .center()
             .build(),
         "alert" => builder
-            .title("John Wick // Schedule Alert")
+            .title("Hermes // Schedule Alert")
             .inner_size(440.0, 240.0)
             .always_on_top(true)
             .skip_taskbar(true)
             .build(),
         "boot" => builder
-            .title("John Wick // System Boot")
+            .title("Hermes // System Boot")
             .inner_size(900.0, 620.0)
             .center()
             .build(),

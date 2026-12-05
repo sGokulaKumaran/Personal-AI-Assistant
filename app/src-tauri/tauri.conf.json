@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "JohnWick",
+  "productName": "Hermes",
   "version": "2.0.0",
   "identifier": "com.continental.johnwick",
   "build": {
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "hud",
-        "title": "John Wick // JARVIS HUD",
+        "title": "Hermes // JARVIS HUD",
         "url": "/?window=hud",
         "width": 740,
         "height": 580,

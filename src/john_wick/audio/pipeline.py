@@ -156,6 +156,8 @@ class AudioPipeline:
 
     def refresh_settings(self) -> None:
         settings = self._get_settings()
+        if settings.preferences.auto_sync_wake_word:
+            self._wake.set_assistant_name(settings.preferences.assistant_name)
         self._wake.set_hair_trigger(settings.hair_trigger_mode)
         self._stt.set_model_size(settings.stt_model_size)
         if settings.kill_switches.master_lockdown:
@@ -190,10 +192,13 @@ class AudioPipeline:
         mx = float(np.max(peaks)) if peaks else 0.0
         return {"ok": True, "avg_rms": round(avg, 5), "peak_rms": round(mx, 5)}
 
+    def set_assistant_name(self, name: str) -> None:
+        self._wake.set_assistant_name(name)
+
     def run_wake_calibration_step(
         self, timeout_s: float = 8.0, device_index: int | None = None
     ) -> dict[str, Any]:
-        """Wait for one 'Hey John' / 'Hey Wick' utterance during interactive calibration."""
+        """Wait for one 'Hey Hermes' utterance during interactive calibration."""
         self._calibrating.set()
         self._wake.load(hair_trigger=True)
         self._wake.reset()
@@ -412,7 +417,8 @@ class AudioPipeline:
     ) -> None:
         # Local HUD control voice commands intercepted before LLM routing
         lower = re.sub(r"[^\w\s]", "", text.lower()).strip()
-        if lower in ("john shut down", "shut down", "john quit", "exit john wick"):
+        name_lower = re.sub(r"[^\w\s]", "", (self._get_settings().preferences.assistant_name or "hermes").lower()).strip() or "hermes"
+        if lower in (f"{name_lower} shut down", "shut down", f"{name_lower} quit", f"exit {name_lower}", "hermes shut down", "hermes quit", "exit hermes"):
             self._publish("turn_result", {"spoken_reply": "Powering down. Goodbye, sir.", "ui_card": "minimal_speech", "orb_animation": "gold_pulse_calm", "display_markdown": "", "quick_actions": [], "tier": "reflex", "provider": "local", "model": "sentinel", "latency_ms": 0, "gate_decision": "no_tool", "outcome": "shutdown", "card_payload": {}})
             if self._on_local_ui_action:
                 self._on_local_ui_action("shutdown")

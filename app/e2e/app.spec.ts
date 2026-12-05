@@ -49,7 +49,7 @@ async function startSidecar(): Promise<{
   return { proc, port, tokens, dataDir };
 }
 
-test.describe("John Wick JARVIS Full Interface E2E", () => {
+test.describe("Hermes JARVIS Full Interface E2E", () => {
   let sidecarProc: ChildProcessWithoutNullStreams;
   let previewProc: ChildProcessWithoutNullStreams;
   let port = 0;
@@ -150,6 +150,7 @@ test.describe("John Wick JARVIS Full Interface E2E", () => {
     for (const [tabLabel, expectedHeading] of [
       ["ROUTER", /3-TIER NEURAL ROUTER/i],
       ["VOICE LAB", /VOICE LAB & WAKE CALIBRATION/i],
+      ["PREFERENCES", /PREFERENCES & PERSONALIZATION/i],
       ["SECURITY", /CRITICAL KILL-SWITCHES/i],
       ["WHITELIST", /WHITELISTED TARGETS/i],
       ["CHRONO", /REMINDERS & TACTICAL LOADOUTS/i],

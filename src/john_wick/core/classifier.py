@@ -18,7 +18,7 @@ _DEEP_OVERRIDE_RE = re.compile(
     re.IGNORECASE,
 )
 _GREETING_RE = re.compile(
-    r"^\s*(hey|hi|hello|yo|good morning|good evening|status|ping|thanks|thank you|bye|goodbye)(\s+(john|wick|john wick))?[!.\s]*$",
+    r"^\s*(hey|hi|hello|yo|good morning|good evening|status|ping|thanks|thank you|bye|goodbye)(\s+(hermes|john|wick|john wick))?[!.\s]*$",
     re.IGNORECASE,
 )
 _SIMPLE_OPENER_RE = re.compile(
