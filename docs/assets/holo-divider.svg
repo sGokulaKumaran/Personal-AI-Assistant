@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 24" width="1200" height="24" role="img" aria-hidden="true">
+  <defs>
+    <linearGradient id="div-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#00f0ff" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#00f0ff" stop-opacity="0.95"/>
+      <stop offset="80%" stop-color="#00f0ff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .pulse-sweep {
+      animation: sweep 4s ease-in-out infinite;
+    }
+    @keyframes sweep {
+      0%, 100% { transform: translateX(-220px); opacity: 0.25; }
+      50% { transform: translateX(220px); opacity: 1; }
+    }
+  </style>
+  <line x1="40" y1="12" x2="1160" y2="12" stroke="url(#div-grad)" stroke-width="1.5"/>
+  <rect x="540" y="10.5" width="120" height="3" rx="1.5" fill="#7dd3fc" class="pulse-sweep"/>
+  <polygon points="600,4 608,12 600,20 592,12" fill="#06101f" stroke="#00f0ff" stroke-width="1.5"/>
+  <circle cx="600" cy="12" r="2.2" fill="#00f0ff"/>
+</svg>

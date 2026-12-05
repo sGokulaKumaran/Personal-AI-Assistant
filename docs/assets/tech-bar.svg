@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 46" width="1200" height="46" role="img" aria-label="Technology Stack: Windows 10/11, Tauri v2 Rust, React 19 WebGL, Python 3.11+, DPAPI AES-256-GCM, MIT License">
+  <style>
+    .pill-txt {
+      font-family: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .dot-pulse {
+      animation: dot-blink 2.4s ease-in-out infinite;
+    }
+    @keyframes dot-blink {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+  </style>
+
+  <!-- 1. WINDOWS 10 / 11 -->
+  <g transform="translate(35, 7)">
+    <rect width="178" height="32" rx="8" fill="#071324" stroke="#00f0ff" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="16" cy="16" r="3.5" fill="#00f0ff" class="dot-pulse"/>
+    <text x="29" y="20" class="pill-txt" fill="#e0f2fe">WINDOWS 10 / 11</text>
+  </g>
+
+  <!-- 2. TAURI v2 RUST -->
+  <g transform="translate(227, 7)">
+    <rect width="166" height="32" rx="8" fill="#071324" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="16" cy="16" r="3.5" fill="#f59e0b"/>
+    <text x="29" y="20" class="pill-txt" fill="#fef3c7">TAURI v2 RUST</text>
+  </g>
+
+  <!-- 3. REACT 19 + WEBGL -->
+  <g transform="translate(407, 7)">
+    <rect width="186" height="32" rx="8" fill="#071324" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="16" cy="16" r="3.5" fill="#38bdf8"/>
+    <text x="29" y="20" class="pill-txt" fill="#e0f2fe">REACT 19 + WEBGL</text>
+  </g>
+
+  <!-- 4. PYTHON 3.11+ -->
+  <g transform="translate(607, 7)">
+    <rect width="158" height="32" rx="8" fill="#071324" stroke="#34d399" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="16" cy="16" r="3.5" fill="#34d399"/>
+    <text x="29" y="20" class="pill-txt" fill="#d1fae5">PYTHON 3.11+</text>
+  </g>
+
+  <!-- 5. DPAPI + AES-256-GCM -->
+  <g transform="translate(779, 7)">
+    <rect width="216" height="32" rx="8" fill="#1a0912" stroke="#f43f5e" stroke-opacity="0.65" stroke-width="1"/>
+    <circle cx="16" cy="16" r="3.5" fill="#f43f5e" class="dot-pulse"/>
+    <text x="29" y="20" class="pill-txt" fill="#ffe4e6">DPAPI + AES-256-GCM</text>
+  </g>
+
+  <!-- 6. MIT LICENSE -->
+  <g transform="translate(1009, 7)">
+    <rect width="156" height="32" rx="8" fill="#071324" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1"/>
+    <circle cx="16" cy="16" r="3.5" fill="#a855f7"/>
+    <text x="29" y="20" class="pill-txt" fill="#f3e8ff">MIT LICENSE</text>
+  </g>
+</svg>
