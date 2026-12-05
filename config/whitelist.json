@@ -1,0 +1,47 @@
+{
+  "allowed_base_dirs": [
+    "%USERPROFILE%\\Desktop",
+    "%USERPROFILE%\\Documents",
+    "%USERPROFILE%\\Downloads"
+  ],
+  "folders": [
+    {
+      "alias": "downloads",
+      "aliases": ["download", "downloads folder"],
+      "path": "%USERPROFILE%\\Downloads",
+      "description": "User Downloads folder"
+    },
+    {
+      "alias": "documents",
+      "aliases": ["docs", "my documents"],
+      "path": "%USERPROFILE%\\Documents",
+      "description": "User Documents folder"
+    },
+    {
+      "alias": "desktop",
+      "aliases": ["desktop folder"],
+      "path": "%USERPROFILE%\\Desktop",
+      "description": "User Desktop folder"
+    }
+  ],
+  "apps": [
+    {
+      "alias": "notepad",
+      "aliases": ["notes", "text editor"],
+      "path": "%WINDIR%\\System32\\notepad.exe",
+      "description": "Windows Notepad"
+    },
+    {
+      "alias": "calculator",
+      "aliases": ["calc"],
+      "path": "%WINDIR%\\System32\\calc.exe",
+      "description": "Windows Calculator"
+    },
+    {
+      "alias": "explorer",
+      "aliases": ["file explorer", "files"],
+      "path": "%WINDIR%\\explorer.exe",
+      "description": "Windows File Explorer"
+    }
+  ]
+}

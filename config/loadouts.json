@@ -1,0 +1,24 @@
+{
+  "loadouts": [
+    {
+      "name": "Coding Mode",
+      "aliases": ["coding", "dev mode", "developer mode", "workspace"],
+      "description": "Opens Documents workspace, launches Notepad, opens GitHub, and sets a 50-minute deep focus timer.",
+      "apps": ["notepad"],
+      "folders": ["documents"],
+      "urls": ["https://github.com"],
+      "timer_minutes": 50,
+      "timer_label": "Deep Focus Session"
+    },
+    {
+      "name": "Continental Briefing",
+      "aliases": ["briefing", "morning briefing", "news"],
+      "description": "Opens Downloads and launches an informational search tab.",
+      "apps": [],
+      "folders": ["downloads"],
+      "urls": ["https://news.ycombinator.com"],
+      "timer_minutes": 0,
+      "timer_label": ""
+    }
+  ]
+}
